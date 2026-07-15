@@ -1,0 +1,27 @@
+services:
+  product-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Data Source=products.db
+      - DiscountService__BaseUrl=http://discount-service:5001/
+    volumes:
+      - sqlite-data:/app
+    depends_on:
+      - discount-service
+
+  discount-service:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+    ports:
+      - "5001:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+
+volumes:
+  sqlite-data:
